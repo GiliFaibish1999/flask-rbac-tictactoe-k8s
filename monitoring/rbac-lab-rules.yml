@@ -1,0 +1,42 @@
+groups:
+  - name: rbac-lab
+    rules:
+      - alert: RbacWebDown
+        expr: up{job="rbac-web"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "RBAC Flask app is down"
+
+      - alert: Db01NodeDown
+        expr: up{job="db01-node"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "db01 node exporter is down"
+
+      - alert: HoneypotSpike
+        expr: increase(honeypot_attempts_total[5m]) > 10
+        for: 0m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Honeypot login attempt spike"
+
+      - alert: AppDatabaseNotReady
+        expr: app_db_ready == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "App cannot reach PostgreSQL"
+
+      - alert: NodeDiskAlmostFull
+        expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|overlay"}) < 0.15
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Node disk has less than 15% free space"

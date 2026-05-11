@@ -1,0 +1,20 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: rbac-db-init
+  namespace: rbac-lab
+spec:
+  backoffLimit: 5
+  template:
+    spec:
+      restartPolicy: OnFailure
+      containers:
+        - name: db-init
+          image: localhost/rbac-lab-web:1.0.0
+          imagePullPolicy: Never
+          command: ["python", "scripts/init_db.py"]
+          envFrom:
+            - secretRef:
+                name: rbac-app-secret
+            - configMapRef:
+                name: rbac-app-config

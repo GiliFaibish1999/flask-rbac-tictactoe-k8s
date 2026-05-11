@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Honeypot login attempts</h2>
+<p class="text-muted">Recent POST submissions to the decoy <code>/login</code> route. Passwords are masked in the UI. Raw submitted passwords are stored only temporarily and are cleared by the cleanup CronJob.</p>
+<a class="btn btn-outline-secondary mb-3" href="{{ url_for('main.admin_dashboard') }}">Back to admin dashboard</a>
+
+{% if attempts %}
+<table class="table table-striped table-sm align-middle">
+  <thead>
+    <tr>
+      <th>Timestamp UTC</th>
+      <th>IP</th>
+      <th>Username</th>
+      <th>Password</th>
+      <th>Captcha</th>
+      <th>Browser</th>
+      <th>Platform</th>
+      <th>User agent</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for attempt in attempts %}
+      <tr>
+        <td>{{ attempt.timestamp_utc }}</td>
+        <td><code>{{ attempt.ip }}</code></td>
+        <td>{{ attempt.attempted_username }}</td>
+        <td>{{ attempt.attempted_password_masked }}</td>
+        <td>{{ 'valid' if attempt.captcha_valid else 'invalid' }}</td>
+        <td>{{ attempt.browser }} {{ attempt.browser_version }}</td>
+        <td>{{ attempt.platform }}</td>
+        <td class="small text-break">{{ attempt.user_agent }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No honeypot submissions recorded yet.</p>
+{% endif %}
+{% endblock %}

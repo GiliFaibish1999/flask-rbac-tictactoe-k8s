@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Play Tic-Tac-Toe</h2>
+<p>Difficulty: <strong>{{ game.difficulty|capitalize }}</strong>. You are X. Computer is O.</p>
+{% if result %}
+  <div class="alert alert-info">
+    {% if result == 'X' %}You won.{% elif result == 'O' %}Computer won.{% else %}Tie game.{% endif %}
+  </div>
+  <a class="btn btn-primary" href="{{ url_for('main.games') }}">View existing games</a>
+  <a class="btn btn-success" href="{{ url_for('main.new_game') }}">New game</a>
+  <a class="btn btn-outline-secondary" href="{{ url_for('main.dashboard') }}">Back</a>
+{% else %}
+  <form method="post">
+    <div class="board mb-3">
+      {% for cell in board %}
+        {% set idx = loop.index0 %}
+        <button class="btn btn-outline-dark cell" type="submit" name="position" value="{{ idx }}" {% if cell != ' ' %}disabled{% endif %}>{{ cell }}</button>
+      {% endfor %}
+    </div>
+  </form>
+  <form method="post" action="{{ url_for('main.cancel_game') }}">
+    <button class="btn btn-outline-danger">Cancel</button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('main.dashboard') }}">Back</a>
+  </form>
+{% endif %}
+{% endblock %}

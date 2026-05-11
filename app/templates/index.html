@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="p-5 bg-light rounded">
+  <h1>Flask RBAC Tic-Tac-Toe</h1>
+  <p class="lead">Login or register to play Tic-Tac-Toe against the computer.</p>
+  <a class="btn btn-primary" href="{{ url_for('main.loguser') }}">Login</a>
+  <a class="btn btn-outline-primary" href="{{ url_for('main.register') }}">Register</a>
+</div>
+{% endblock %}

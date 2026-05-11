@@ -1,0 +1,14 @@
+.git
+.venv
+__pycache__
+*.pyc
+*.pyo
+*.pyd
+*.sqlite
+*.db
+instance/
+.env
+.DS_Store
+k8s/
+deploy/
+README-local-notes.md

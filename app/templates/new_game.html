@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>New game</h2>
+<p>Choose computer difficulty. Games are saved only after they finish.</p>
+<form method="post" class="col-md-5">
+  {{ form.hidden_tag() }}
+  <div class="mb-3">{{ form.difficulty.label(class="form-label") }} {{ form.difficulty(class="form-select") }}</div>
+  {{ form.submit(class="btn btn-success") }}
+  <a class="btn btn-outline-secondary" href="{{ url_for('main.dashboard') }}">Cancel</a>
+</form>
+{% endblock %}

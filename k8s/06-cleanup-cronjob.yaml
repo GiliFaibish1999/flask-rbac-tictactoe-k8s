@@ -1,0 +1,25 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: rbac-cleanup
+  namespace: rbac-lab
+spec:
+  schedule: "17 2 * * *"
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: cleanup
+              image: localhost/rbac-lab-web:1.0.0
+              imagePullPolicy: Never
+              command: ["python", "scripts/cleanup_old_data.py"]
+              envFrom:
+                - secretRef:
+                    name: rbac-app-secret
+                - configMapRef:
+                    name: rbac-app-config

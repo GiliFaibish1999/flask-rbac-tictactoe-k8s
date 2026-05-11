@@ -1,0 +1,24 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/rules/rbac-lab.yml
+
+scrape_configs:
+  - job_name: fw01-node
+    static_configs:
+      - targets: ["10.10.30.1:9100"]
+
+  - job_name: db01-node
+    static_configs:
+      - targets: ["10.10.20.10:9100"]
+
+  - job_name: k8s-cp1-node
+    static_configs:
+      - targets: ["10.10.10.10:9100"]
+
+  - job_name: rbac-web
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["10.10.10.10:30080"]

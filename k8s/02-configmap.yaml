@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: rbac-app-config
+  namespace: rbac-lab
+data:
+  FLASK_ENV: "production"
+  HONEYPOT_LOG_BACKEND: "database"
+  HONEYPOT_RESPONSE_DELAY_SECONDS: "0.25"
+  AUTO_CREATE_TABLES: "false"
+  CLEANUP_FINISHED_GAMES_DAYS: "30"
+  CLEANUP_HONEYPOT_RAW_PASSWORD_HOURS: "24"
+  CLEANUP_HONEYPOT_ATTEMPTS_DAYS: "90"

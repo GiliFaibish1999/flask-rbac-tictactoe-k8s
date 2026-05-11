@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Admin dashboard</h2>
+<div class="mb-3 d-flex gap-2">
+  <a class="btn btn-outline-secondary" href="{{ url_for('main.dashboard') }}">Back</a>
+  <a class="btn btn-outline-dark" href="{{ url_for('main.honeypot_attempts') }}">View honeypot logs</a>
+</div>
+<table class="table table-striped align-middle">
+  <thead><tr><th>ID</th><th>Username</th><th>Email</th><th>Role</th><th>Change role</th><th>Delete</th></tr></thead>
+  <tbody>
+  {% for user in users %}
+    <tr>
+      <td>{{ user.id }}</td>
+      <td>{{ user.username }}</td>
+      <td>{{ user.email }}</td>
+      <td>{{ user.role }}</td>
+      <td>
+        <form method="post" action="{{ url_for('main.change_user_role', user_id=user.id) }}" class="d-flex gap-2">
+          <select name="role" class="form-select form-select-sm">
+            <option value="user" {% if user.role == 'user' %}selected{% endif %}>user</option>
+            <option value="admin" {% if user.role == 'admin' %}selected{% endif %}>admin</option>
+          </select>
+          <button class="btn btn-sm btn-primary">Save</button>
+        </form>
+      </td>
+      <td>
+        {% if user.id != current_user.id %}
+        <form method="post" action="{{ url_for('main.delete_user', user_id=user.id) }}" onsubmit="return confirm('Delete this user and their games?')">
+          <button class="btn btn-sm btn-danger">Delete</button>
+        </form>
+        {% else %}
+          <span class="text-muted">current user</span>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

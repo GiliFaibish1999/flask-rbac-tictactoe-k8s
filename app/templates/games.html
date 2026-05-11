@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Existing games</h2>
+<a class="btn btn-outline-secondary mb-3" href="{{ url_for('main.dashboard') }}">Back</a>
+{% if games %}
+<table class="table table-striped align-middle">
+  <thead><tr><th>ID</th><th>User</th><th>Difficulty</th><th>Board</th><th>Result</th><th>Date</th>{% if current_user.is_admin %}<th>Actions</th>{% endif %}</tr></thead>
+  <tbody>
+  {% for game in games %}
+    <tr>
+      <td>{{ game.id }}</td>
+      <td>{{ game.user.username }}</td>
+      <td>{{ game.difficulty }}</td>
+      <td><code>{{ game.board_state }}</code></td>
+      <td>{{ game.result.value }}</td>
+      <td>{{ game.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+      {% if current_user.is_admin %}
+      <td>
+        <form method="post" action="{{ url_for('main.delete_game', game_id=game.id) }}" onsubmit="return confirm('Delete this game?')">
+          <button class="btn btn-sm btn-danger">Delete</button>
+        </form>
+      </td>
+      {% endif %}
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No finished games saved yet.</p>
+{% endif %}
+{% endblock %}

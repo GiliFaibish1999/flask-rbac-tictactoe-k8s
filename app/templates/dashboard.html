@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Welcome, {{ current_user.username }}</h2>
+<p>Role: <strong>{{ current_user.role }}</strong></p>
+<div class="d-grid gap-2 col-md-4">
+  <a class="btn btn-outline-secondary" href="{{ url_for('main.logout') }}">Logout</a>
+  <a class="btn btn-primary" href="{{ url_for('main.games') }}">View existing games</a>
+  <a class="btn btn-success" href="{{ url_for('main.new_game') }}">New game</a>
+  {% if current_user.is_admin %}<a class="btn btn-warning" href="{{ url_for('main.admin_dashboard') }}">Admin dashboard</a>{% endif %}
+</div>
+{% endblock %}
