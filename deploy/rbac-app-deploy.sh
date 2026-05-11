@@ -75,4 +75,4 @@ kubectl -n "${NAMESPACE}" get svc
 
 log "App URL from ops01: http://10.10.10.10:30080/login"
 log "Real login: http://10.10.10.10:30080/loguser"
-log "Admin default: admin@example.com / admin123"
+log "Admin credentials are loaded from k8s/01-secret.yaml"

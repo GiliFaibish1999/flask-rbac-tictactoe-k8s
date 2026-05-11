@@ -7,6 +7,8 @@ spec:
   backoffLimit: 5
   template:
     spec:
+      nodeSelector:
+        kubernetes.io/hostname: k8s-cp1
       restartPolicy: OnFailure
       containers:
         - name: db-init

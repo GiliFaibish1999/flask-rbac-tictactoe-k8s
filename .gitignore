@@ -1,1 +1,12 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local env files
+.env
+.venv/
+venv/
+
+# Local Kubernetes secret 
 k8s/01-secret.yaml
