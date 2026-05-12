@@ -10,7 +10,11 @@ set -Eeuo pipefail
 #   - Docker is not required.
 #
 # Image flow:
-#   buildah bud -> OCI archive -> k3s containerd import
+#   buildah bud -> clean Docker archive -> k3s containerd import
+#
+# Important:
+#   docker-archive works well for preserving the exact local image tag,
+#   but the archive file must be removed before every export.
 #
 # This matches the lab manifests:
 #   image: localhost/rbac-lab-web:1.0.0
@@ -22,7 +26,7 @@ export STORAGE_DRIVER="${STORAGE_DRIVER:-vfs}"
 
 APP_DIR="${APP_DIR:-$(pwd)}"
 IMAGE="${IMAGE:-localhost/rbac-lab-web:1.0.0}"
-TAR_PATH="${TAR_PATH:-/tmp/rbac-lab-web.oci.tar}"
+TAR_PATH="${TAR_PATH:-/tmp/rbac-lab-web.tar}"
 NAMESPACE="${NAMESPACE:-rbac-lab}"
 
 log() {
@@ -59,34 +63,35 @@ if ! command -v buildah >/dev/null 2>&1; then
 fi
 
 log "Building image with buildah: ${IMAGE}"
+
+# Remove old local archive. This is required because docker-archive cannot
+# safely overwrite/modify an existing archive.
 rm -f "${TAR_PATH}"
+
+# Optional cleanup of the old containerd image tag.
+# This avoids stale local image references when rebuilding the same tag.
+k3s ctr -n k8s.io images rm "${IMAGE}" >/dev/null 2>&1 || true
 
 buildah bud --format=docker -t "${IMAGE}" .
 
-log "Exporting image as OCI archive: ${TAR_PATH}"
-buildah push "${IMAGE}" "oci-archive:${TAR_PATH}:${IMAGE}"
+log "Exporting image as Docker archive: ${TAR_PATH}"
+buildah push "${IMAGE}" "docker-archive:${TAR_PATH}:${IMAGE}"
 
 log "Importing image into k3s containerd namespace k8s.io"
-k3s ctr -n k8s.io images import "${TAR_PATH}"
+k3s ctr -n k8s.io images import --all-platforms "${TAR_PATH}"
 
 log "Verifying imported image"
-if ! k3s ctr -n k8s.io images ls | grep -q "rbac-lab-web"; then
+if ! k3s ctr -n k8s.io images ls -q | grep -Fxq "${IMAGE}"; then
   echo "ERROR: imported image was not found in k3s containerd."
-  k3s ctr -n k8s.io images ls | head -n 50 || true
+  echo "Expected image: ${IMAGE}"
+  echo
+  echo "Images containing rbac/localhost:"
+  k3s ctr -n k8s.io images ls | grep -E 'rbac|localhost' || true
   exit 1
 fi
 
-# Make sure the exact manifest image name exists after import.
-if ! k3s ctr -n k8s.io images ls | awk '{print $1}' | grep -qx "${IMAGE}"; then
-  FOUND_IMAGE="$(k3s ctr -n k8s.io images ls | awk '/rbac-lab-web/ {print $1; exit}')"
-
-  if [[ -n "${FOUND_IMAGE}" ]]; then
-    log "Tagging imported image ${FOUND_IMAGE} as ${IMAGE}"
-    k3s ctr -n k8s.io images tag "${FOUND_IMAGE}" "${IMAGE}" || true
-  fi
-fi
-
-k3s ctr -n k8s.io images ls | grep "rbac-lab-web" || true
+log "Imported image found:"
+k3s ctr -n k8s.io images ls | grep -E 'rbac-lab-web|localhost/rbac' || true
 
 log "Applying base manifests"
 kubectl apply -f k8s/00-namespace.yaml
