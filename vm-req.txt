@@ -1,0 +1,64 @@
+ vm-req.txt
+#
+# Runtime assumptions for the VMware/k3s lab.
+#
+# This file documents what the VM customization script must provide.
+# It is documentation only; it is not consumed by pip.
+
+OS:
+  Ubuntu 22.04 LTS or compatible
+
+Kubernetes:
+  k3s single-node server on k8s-cp1
+  node name: k8s-cp1
+  node IP: 10.10.10.10
+  pod CIDR: 10.42.0.0/16
+  service CIDR: 10.43.0.0/16
+
+Container runtime:
+  Use k3s bundled containerd.
+  Do not install Docker for this lab.
+  Do not configure kubeadm.
+  Do not install a separate CNI plugin.
+  k3s provides Flannel CNI by default.
+
+Image build/import:
+  The VM builds the app image locally with Buildah.
+  The repo deploy script exports the image as an OCI archive.
+  The VM imports it into k3s containerd namespace k8s.io.
+  Kubernetes manifests use:
+    image: localhost/rbac-lab-web:1.0.0
+    imagePullPolicy: Never
+
+Required VM packages:
+  buildah
+  ca-certificates
+  curl
+  dnsutils
+  fuse-overlayfs
+  git
+  iproute2
+  jq
+  net-tools
+  netcat-openbsd
+  netplan.io
+  open-vm-tools
+  openssh-server
+  prometheus-node-exporter
+  python3
+  psmisc
+  slirp4netns
+  tcpdump
+  traceroute
+  uidmap
+
+Networking:
+  k8s-cp1: 10.10.10.10/24
+  gateway: 10.10.10.1
+  db01:    10.10.20.10:5432
+  app URL: http://10.10.10.10:30080
+
+Secrets:
+  k8s/01-secret.yaml is generated locally on k8s-cp1.
+  k8s/01-secret.yaml must not be committed.
+  k8s/01-secret.example.yaml is safe to commit.
