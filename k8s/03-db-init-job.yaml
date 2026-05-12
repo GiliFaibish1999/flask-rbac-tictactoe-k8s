@@ -4,19 +4,27 @@ metadata:
   name: rbac-db-init
   namespace: rbac-lab
 spec:
-  backoffLimit: 5
+  backoffLimit: 0
+  activeDeadlineSeconds: 180
   template:
     spec:
       nodeSelector:
         kubernetes.io/hostname: k8s-cp1
-      restartPolicy: OnFailure
+      restartPolicy: Never
       containers:
         - name: db-init
           image: localhost/rbac-lab-web:1.0.0
           imagePullPolicy: Never
-          command: ["python", "scripts/init_db.py"]
+          command: ["python", "-u", "scripts/init_db.py"]
           envFrom:
             - secretRef:
                 name: rbac-app-secret
             - configMapRef:
                 name: rbac-app-config
+          resources:
+            requests:
+              cpu: "50m"
+              memory: "96Mi"
+            limits:
+              cpu: "300m"
+              memory: "256Mi"

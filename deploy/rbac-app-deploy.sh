@@ -96,7 +96,27 @@ kubectl apply -f k8s/02-configmap.yaml
 log "Running database init job"
 kubectl -n "${NAMESPACE}" delete job rbac-db-init --ignore-not-found=true
 kubectl apply -f k8s/03-db-init-job.yaml
-kubectl -n "${NAMESPACE}" wait --for=condition=complete job/rbac-db-init --timeout=240s
+if ! kubectl -n "${NAMESPACE}" wait --for=condition=complete job/rbac-db-init --timeout=240s; then
+  echo
+  echo "ERROR: rbac-db-init did not complete."
+  echo
+
+  kubectl -n "${NAMESPACE}" get job rbac-db-init -o wide || true
+  echo
+
+  kubectl -n "${NAMESPACE}" get pods -l job-name=rbac-db-init -o wide || true
+  echo
+
+  kubectl -n "${NAMESPACE}" describe job rbac-db-init || true
+  echo
+
+  kubectl -n "${NAMESPACE}" logs job/rbac-db-init --all-containers=true --tail=-1 || true
+  echo
+
+  kubectl -n "${NAMESPACE}" get events --sort-by='.lastTimestamp' | tail -n 100 || true
+
+  exit 1
+fi
 
 log "Deploying web app, service, and cleanup cronjob"
 kubectl apply -f k8s/04-deployment.yaml
